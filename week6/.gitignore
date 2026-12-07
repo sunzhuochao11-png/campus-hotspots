@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# TTS model files (downloaded locally, not committed)
+models/
+*.onnx
+*.onnx.json
+
+# Generated audio / uploads
+*.wav
+*.mp3
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db

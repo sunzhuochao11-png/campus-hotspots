@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>서버가 만든 인사</title>
+  </head>
+  <body>
+    <h1>{{ name }}님, 반갑습니다!</h1>
+    <p>서버가 URL의 이름을 읽어 이 문장을 새로 만들었어요. 이름을 바꿔 보세요.</p>
+    <form action="/hello" method="get">
+      <label>이름
+        <input name="name" maxlength="30">
+      </label>
+      <button>새 HTML 받기</button>
+    </form>
+    <p><a href="/">처음으로</a></p>
+  </body>
+</html>

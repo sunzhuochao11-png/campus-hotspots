@@ -82,3 +82,49 @@ I used an AI assistant (Copilot/TRAE) while building this week. One representati
 - 도움받은 작업: 게임의 저장·복원·삭제 구조 설계와 질문/결과 문구 다듬기.
 - 대표 질문 한 개: "8가지 이지선다 취향 게임에서 sessionStorage로 작성 중인 답변을, localStorage로 완료 기록을 저장하고, 이어하기·개별 삭제·전체 삭제가 동작하게 해 줘."
 - 직접 수정·검증한 내용: 주제와 8개 질문·결과 유형·추천 문구를 직접 정했고, `validAnswers()` 검증 로직과 `filter()` 기반 개별 삭제를 직접 확인했습니다. 브라우저 개발자 도구에서 새로고침·새 탭·삭제 후 재방문을 각각 실험해 동작을 검증했습니다.
+
+## 6주차 · Flask 서버 계산 실습
+
+이번 주부터는 브라우저가 서버의 Python(Flask)에 계산을 맡깁니다. `week6/` 폴더에 이미지 처리 앱과 서버 TTS 앱을 만들었습니다.
+
+### 실습 1 · 이미지 처리
+
+- Render 주소: (Render 계정으로 배포 필요 — 아래 "Render 배포" 참고) 배포 후 `https://<서비스이름>.onrender.com`
+- 휴대폰 확인 화면: 휴대폰에서 Render 주소를 열어 작은 JPEG/PNG를 업로드하고 원본·결과·처리 시간을 확인합니다.
+- 내가 수정한 내용: 이미지 앱을 "캠퍼스 사진 실험실"로 꾸미고, 결과 영역에 알고리즘/서버/왕복 시간을 표시하도록 했습니다.
+- 브라우저가 보내는 값 / 서버가 돌려주는 값: 브라우저는 `FormData`(image 파일, operation, kernel)를 `POST /api/process`로 보내고, 서버는 OpenCV로 처리한 PNG와 `X-Compute-Ms`·`X-Processing-Ms` 헤더를 돌려줍니다.
+- 세 처리 방법의 결과: 흑백(`cvtColor`), 흐림(`GaussianBlur`), 윤곽선(`Canny`)이 각각 올바른 PNG를 반환했습니다.
+- 크기·커널을 바꿔 측정한 시간 표(로컬, sample.png 720×480):
+
+| 조건 | 알고리즘(ms) | 서버(ms) |
+| --- | ---: | ---: |
+| Grayscale | 10.80 | 11.61 |
+| Edge | 5.57 | 6.61 |
+| Blur, kernel 31 | 5.98 | 10.40 |
+
+- 오류 확인: 파일 없음·지원하지 않는 처리·짝수 커널 모두 400을 반환했습니다.
+
+**Render 배포(수동 단계):** Render Dashboard에서 GitHub 저장소를 연결하고, Root Directory `week6`, Build Command `pip install -r requirements.txt`, Start Command `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120`, Environment Variable `PYTHON_VERSION=3.12.12`, Health Check Path `/health`로 Web Service를 만듭니다. (Render 계정 로그인이 필요해 이 단계는 직접 진행해야 합니다.)
+
+### 실습 2 · 서버 TTS
+
+- 실행 명령과 로컬 주소:
+  ```
+  python -m pip install -r requirements-tts.txt
+  python -m piper.download_voices en_US-lessac-low --download-dir models
+  python -m flask --app tts_app run --debug --port 5000
+  ```
+  → `http://127.0.0.1:5000/tts`
+- 사용한 모델 이름·언어·출처: `en_US-lessac-low` (영어, Piper 프로젝트가 제공하는 ONNX 음성 모델).
+- 내가 정한 사용 상황과 추가한 요소: "캠퍼스 안내 방송" 상황으로 정하고, 안내 문장 3개(인사·전시 안내·길 안내)를 바로 채워 넣는 버튼을 추가했습니다.
+- 서로 다른 문장 두 개의 파형·길이 확인: 짧은 문장(87,596 bytes)과 긴 문장(135,724 bytes)이 서로 다른 크기의 WAV로 생성되어 입력에 따라 음성이 달라짐을 확인했습니다.
+- 생성 시간·음성 길이·WAV 크기가 보이는 결과 화면: 서버는 `X-Processing-Ms`, 브라우저는 `decodeAudioData()`의 `duration`과 `blob.size`를 표시하고 Canvas에 파형을 그립니다.
+- 요청·응답 확인 기록: `POST /api/tts`에 JSON `{text, length_scale}`을 보내 `200 · audio/wav`를 받았고, 빈 문장은 400, 모델이 없으면 503을 반환합니다.
+
+**Windows 참고:** 사용자 폴더에 한글 등 비 ASCII 문자가 있으면 espeak-ng가 데이터를 읽지 못합니다. `tts_app.py`의 `_resolve_espeak_data_dir()`가 이 경우 `espeak-ng-data`를 `C:\Users\Public\piper_espeak`로 복사해 해결합니다.
+
+### AI 활용
+
+- 도움받은 작업과 대표 질문: "Flask에서 이미지를 FormData로 받아 OpenCV로 흑백/흐림/윤곽선 처리한 PNG를 돌려주고, Piper로 영어 문장을 WAV로 합성하는 앱을 만들어 줘."
+- 직접 수정한 부분: Piper 1.9의 `SynthesisConfig` API 변경과 Windows 비 ASCII 경로 문제를 직접 확인해 `tts_app.py`를 수정했습니다. 이미지 앱의 제한(5 MiB·800만 픽셀·홀수 커널) 검사와 오류 응답을 직접 작성했습니다.
+- 실행하여 확인한 내용: 로컬에서 `/health`, 이미지 세 처리, TTS 두 문장, 빈 입력·잘못된 옵션 오류까지 모두 실행해 동작을 검증했습니다.

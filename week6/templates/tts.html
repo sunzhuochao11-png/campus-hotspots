@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>캠퍼스 안내 방송 · 서버의 목소리 (TTS) · Week 6</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>캠퍼스 안내 방송</h1>
+        <p>영어 문장을 입력하면 서버의 Python(Piper TTS)이 음성(WAV)으로 만들어 돌려줍니다. 소리가 없어도 파형·길이·크기로 확인할 수 있어요.</p>
+      </header>
+
+      <main>
+        <section class="card">
+          <p class="muted">짧은 안내 문장을 골라 바로 써 볼 수 있어요.</p>
+          <div class="phrase-list" id="phrase-list">
+            <button type="button" data-text="Hello! Welcome to our campus museum.">인사</button>
+            <button type="button" data-text="The exhibition opens at ten in the morning.">전시 안내</button>
+            <button type="button" data-text="Please follow the signs to the main hall.">길 안내</button>
+          </div>
+
+          <label class="field">
+            <span>영어 문장 (200자 이내)</span>
+            <textarea id="text" rows="3" maxlength="200">Hello! Welcome to our campus museum.</textarea>
+          </label>
+
+          <label class="field">
+            <span>읽는 속도</span>
+            <select id="length-scale">
+              <option value="0.8">빠르게 (0.8)</option>
+              <option value="1.0" selected>보통 (1.0)</option>
+              <option value="1.25">느리게 (1.25)</option>
+            </select>
+          </label>
+
+          <div class="row">
+            <button type="button" id="generate-btn" class="btn btn-primary">음성 만들기 (Generate Speech)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>결과</h2>
+          <p id="status" class="status">아직 요청하지 않았습니다.</p>
+          <canvas id="waveform" width="900" height="240"></canvas>
+          <dl>
+            <div><dt>서버 생성 시간</dt><dd id="tts-time">-</dd></div>
+            <div><dt>음성 길이</dt><dd id="tts-duration">-</dd></div>
+            <div><dt>WAV 크기</dt><dd id="tts-size">-</dd></div>
+          </dl>
+        </section>
+      </main>
+
+      <footer>
+        <p><a href="/">이미지 실험실로</a> · <a href="/health">/health 확인</a></p>
+      </footer>
+    </div>
+
+    <script src="/static/tts.js"></script>
+  </body>
+</html>
