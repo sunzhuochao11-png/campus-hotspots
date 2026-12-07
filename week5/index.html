@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>같이 공강 보내도 괜찮을까? · Week 5</title>
+    <style>
+      :root {
+        --accent: #2f5fe0;
+        --accent-dark: #2449b8;
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --ink: #1d2440;
+        --muted: #5a607a;
+        --line: #dbe0ee;
+        --gold: #ffd166;
+        --danger: #e05656;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.7;
+        color: var(--ink);
+        background: linear-gradient(180deg, #eef3ff 0%, var(--bg) 260px);
+        min-height: 100vh;
+      }
+
+      .wrap {
+        width: 92%;
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 2rem 0;
+      }
+
+      header {
+        text-align: center;
+        padding-bottom: 1rem;
+      }
+
+      header h1 {
+        margin: 0.25rem 0;
+        font-size: 1.9rem;
+        line-height: 1.25;
+      }
+
+      header p {
+        color: var(--muted);
+        margin: 0.5rem 0 0;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-top: 1.25rem;
+        box-shadow: 0 8px 24px rgba(29, 36, 64, 0.06);
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        border-radius: 12px;
+        padding: 0.7em 1.2em;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .btn-primary:hover { background: var(--accent-dark); }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+      }
+
+      .btn-ghost:hover { background: #eaf0ff; }
+
+      .btn-danger {
+        background: transparent;
+        color: var(--danger);
+        border: 2px solid var(--danger);
+      }
+
+      .btn-danger:hover { background: #fdecec; }
+
+      input[type="text"] {
+        font: inherit;
+        width: 100%;
+        padding: 0.75em 1em;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        margin: 0.5rem 0 1rem;
+      }
+
+      input[type="text"]:focus {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+        border-color: var(--accent);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .row.space-between {
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .progress {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+        margin: 0.5rem 0 1.25rem;
+      }
+
+      .bar > div {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.25s ease;
+      }
+
+      .question-title {
+        font-size: 1.25rem;
+        margin: 0 0 1.25rem;
+        line-height: 1.4;
+      }
+
+      .choices {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .choice {
+        text-align: left;
+        background: #f7f9ff;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        font-size: 1rem;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .choice:hover {
+        border-color: var(--accent);
+        background: #eef3ff;
+      }
+
+      .choice .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      .result-card { text-align: center; }
+
+      .result-emoji { font-size: 3.2rem; line-height: 1; }
+
+      .result-name {
+        font-size: 1.5rem;
+        margin: 0.5rem 0 0.25rem;
+      }
+
+      .result-score { color: var(--muted); font-size: 0.9rem; }
+
+      .result-desc { margin: 0.75rem 0; }
+
+      .result-tip {
+        background: #fff8e6;
+        border: 1px solid var(--gold);
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+        margin: 1rem 0;
+        text-align: left;
+      }
+
+      .result-tip strong { color: #8a6a00; }
+
+      .notice {
+        padding: 0.7rem 1rem;
+        border-radius: 10px;
+        background: #fff3cd;
+        color: #7a5b00;
+        margin: 0.75rem 0;
+        font-size: 0.9rem;
+      }
+
+      .list { list-style: none; padding: 0; margin: 0; }
+
+      .list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .list li:last-child { border-bottom: 0; }
+
+      .record-meta { color: var(--muted); font-size: 0.85rem; }
+
+      .record-name { font-weight: 600; }
+
+      .match-item { margin: 0.4rem 0; }
+      .match-same { color: var(--accent); }
+      .match-diff { color: var(--danger); }
+
+      .muted { color: var(--muted); }
+      .small { font-size: 0.85rem; }
+
+      .kv {
+        background: #f7f9ff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+        margin: 0.6rem 0;
+        overflow-wrap: anywhere;
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 0.82rem;
+      }
+
+      footer {
+        margin-top: 2rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      footer a { color: var(--muted); }
+
+      @media (max-width: 520px) {
+        .wrap { width: 94%; padding: 1rem 0; }
+        header h1 { font-size: 1.5rem; }
+        .card { padding: 1.15rem; }
+        .row { flex-direction: column; }
+        .row > button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>같이 공강 보내도 괜찮을까?</h1>
+        <p>8가지 선택으로 알아보는 나의 공강 취향. 친구와 답을 비교해 보세요.</p>
+      </header>
+
+      <main>
+        <!-- 시작 화면 -->
+        <section id="view-start" class="card">
+          <p>별명을 적고 시작하세요. 별명을 비우면 자동으로 정해집니다.</p>
+          <input type="text" id="nickname" placeholder="예: 구름" maxlength="20" autocomplete="off">
+          <div class="row">
+            <button type="button" id="start-btn" class="btn-primary">시작하기</button>
+            <button type="button" id="resume-btn" class="btn-ghost" hidden>이어하기</button>
+          </div>
+          <p class="muted small">완료한 기록은 이 기기의 브라우저에만 저장됩니다. 이름·학번 같은 개인정보는 넣지 마세요.</p>
+        </section>
+
+        <!-- 질문 화면 -->
+        <section id="view-question" class="card" hidden>
+          <div class="row space-between">
+            <p class="progress" id="progress">1 / 8</p>
+            <p class="progress" id="question-nick"></p>
+          </div>
+          <div class="bar"><div id="bar-fill"></div></div>
+          <h2 class="question-title" id="question-title"></h2>
+          <div class="choices" id="choices"></div>
+        </section>
+
+        <!-- 결과 화면 -->
+        <section id="view-result" class="card" hidden>
+          <div class="result-card">
+            <div class="result-emoji" id="result-emoji"></div>
+            <h2 class="result-name" id="result-name"></h2>
+            <p class="result-score" id="result-score"></p>
+            <p class="result-desc" id="result-desc"></p>
+            <div class="result-tip" id="result-tip"></div>
+            <div class="row">
+              <button type="button" id="compare-btn" class="btn-primary">친구와 비교하기</button>
+              <button type="button" id="again-btn" class="btn-ghost">다음 친구 도전</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 친구 비교 화면 -->
+        <section id="view-compare" class="card" hidden>
+          <h2>친구와의 선택 비교</h2>
+          <p id="compare-summary" class="muted"></p>
+          <ul id="compare-list" class="list"></ul>
+          <div class="row">
+            <button type="button" id="back-result-btn" class="btn-ghost">결과로 돌아가기</button>
+            <button type="button" id="again2-btn" class="btn-primary">다음 친구 도전</button>
+          </div>
+        </section>
+
+        <!-- 내 저장 데이터 화면 -->
+        <section id="view-data" class="card" hidden>
+          <h2>내 저장 데이터</h2>
+          <p class="muted small">아래는 지금 이 기기의 브라우저에 저장된 값입니다.</p>
+
+          <h3 class="muted small">작성 중인 답변 (sessionStorage)</h3>
+          <div class="kv" id="data-draft">없음</div>
+
+          <h3 class="muted small">완료 기록 (localStorage)</h3>
+          <ul id="history-list" class="list"></ul>
+
+          <div class="row">
+            <button type="button" id="refresh-data-btn" class="btn-ghost">저장소 다시 읽기</button>
+            <button type="button" id="clear-all-btn" class="btn-danger">전체 삭제</button>
+            <button type="button" id="back-start-btn" class="btn-ghost">시작 화면으로</button>
+          </div>
+          <p id="data-notice" class="notice" hidden></p>
+        </section>
+      </main>
+
+      <footer>
+        <p>Week 5 · 브라우저 상태 — sessionStorage와 localStorage로 저장·복원·삭제하기</p>
+        <p><a href="../index.html">홈으로</a> · <a href="../week4/index.html">Week 4 탐험 페이지</a></p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      // ---------- 설정과 데이터 ----------
+      const VERSION = "campus-v1";
+      const DRAFT_KEY = "week5.balance.draft";
+      const HISTORY_KEY = "week5.balance.history";
+
+      const QUESTIONS = [
+        { id: "break",     title: "공강 두 시간, 어디로 갈까?",              choices: ["조용한 카페에서 쉬기", "새로운 곳 탐방"] },
+        { id: "lunch",     title: "점심 메뉴를 고른다면?",                   choices: ["늘 가던 단골 식당", "이번에 새로 생긴 식당"] },
+        { id: "friend",    title: "공강에 친구와 시간을 보낸다면?",          choices: ["둘이서 조용히 수다", "여럿이 모여서 놀기"] },
+        { id: "study",     title: "집중이 잘 되는 장소는?",                  choices: ["조용한 도서관", "활기찬 카페나 야외"] },
+        { id: "morning",   title: "쉬는 날 아침, 나는?",                     choices: ["늦잠을 자며 천천히 시작", "일찍 일어나 나들이 준비"] },
+        { id: "newspot",   title: "캠퍼스에서 새 장소를 발견했다면?",         choices: ["혼자 천천히 둘러보기", "바로 친구에게 알리기"] },
+        { id: "aftertest", title: "시험이 끝난 바로 다음 날?",               choices: ["집에서 푹 쉬기", "곧바로 여행 계획 짜기"] },
+        { id: "last",      title: "공강 마지막 한 시간이 남았다면?",          choices: ["다음 수업 준비하며 쉬기", "캠퍼스 한 바퀴 걷기"] }
+      ];
+
+      // 첫 번째 선택 = 0점(편안), 두 번째 선택 = 1점(탐험)
+      const RESULTS = {
+        recharge: {
+          name: "편안충전형",
+          emoji: "☕",
+          desc: "조용한 곳에서 에너지를 채우는 걸 좋아해요. 익숙한 공간과 차분한 시간이 당신을 편안하게 합니다.",
+          tip: "오늘은 좋아하는 카페에 가서 나만의 시간을 가져 보세요. 한가한 오후가 최고의 충전입니다."
+        },
+        balanced: {
+          name: "균형형",
+          emoji: "⚖️",
+          desc: "상황에 따라 쉬기도 하고 나가기도 하는 유연한 취향이에요. 그날의 기분에 따라 선택을 바꿉니다.",
+          tip: "오늘 기분을 먼저 살펴보세요. 쉬고 싶다면 쉬고, 나가고 싶다면 캠퍼스를 한 바퀴 걸어 보세요."
+        },
+        explore: {
+          name: "탐험충전형",
+          emoji: "🗺️",
+          desc: "새로운 곳과 새로운 경험에서 에너지를 얻어요. 모르는 장소와 새로운 사람이 당신을 깨웁니다.",
+          tip: "지도 앱을 켜고 캠퍼스에서 한 번도 가 본 적 없는 곳으로 가 보세요. 발견의 기쁨이 기다립니다."
+        }
+      };
+
+      // ---------- 저장소 보조 함수 ----------
+      function readJSON(storage, key) {
+        try {
+          const text = storage.getItem(key);
+          if (text === null) return null;
+          return JSON.parse(text);
+        } catch (err) {
+          return null; // 잘못된 JSON은 기본값으로
+        }
+      }
+
+      function writeJSON(storage, key, value) {
+        try {
+          storage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          showNotice("저장에 실패했습니다. 브라우저 저장 공간이나 설정을 확인해 주세요.");
+          return false;
+        }
+      }
+
+      function removeKey(storage, key) {
+        try {
+          storage.removeItem(key);
+        } catch (err) {
+          /* 저장소 접근 실패는 무시 */
+        }
+      }
+
+      function newId() {
+        if (window.crypto && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+        return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+      }
+
+      // ---------- 읽기·검증 ----------
+      const QUESTION_IDS = QUESTIONS.map((q) => q.id);
+
+      function validAnswers(answers) {
+        if (!answers || typeof answers !== "object" || Array.isArray(answers)) return false;
+        for (const key of Object.keys(answers)) {
+          if (!QUESTION_IDS.includes(key)) return false;
+          const value = answers[key];
+          if (value !== 0 && value !== 1) return false;
+        }
+        return true;
+      }
+
+      function loadDraft() {
+        const draft = readJSON(sessionStorage, DRAFT_KEY);
+        if (!draft || typeof draft !== "object") return null;
+        if (draft.version !== VERSION) return null;
+        if (typeof draft.id !== "string") return null;
+        if (!validAnswers(draft.answers)) return null;
+        return draft;
+      }
+
+      function loadHistory() {
+        const history = readJSON(localStorage, HISTORY_KEY);
+        if (!Array.isArray(history)) return [];
+        return history.filter((record) => {
+          return record && typeof record === "object" &&
+            record.version === VERSION &&
+            typeof record.id === "string" &&
+            validAnswers(record.answers);
+        });
+      }
+
+      // ---------- 화면 상태 ----------
+      let draft = null;       // 현재 작성 중인 초안 (세션)
+      let lastResultId = null; // 방금 완료한 기록 id (비교용)
+
+      // ---------- DOM ----------
+      const views = {
+        start: document.getElementById("view-start"),
+        question: document.getElementById("view-question"),
+        result: document.getElementById("view-result"),
+        compare: document.getElementById("view-compare"),
+        data: document.getElementById("view-data")
+      };
+
+      function show(viewId) {
+        Object.keys(views).forEach((key) => {
+          views[key].hidden = key !== viewId;
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function showNotice(message) {
+        const el = document.getElementById("data-notice");
+        el.textContent = message;
+        el.hidden = !message;
+      }
+
+      // ---------- 시작 ----------
+      document.getElementById("start-btn").addEventListener("click", () => {
+        const nickname = document.getElementById("nickname").value.trim()
+          || ("참가자 " + (loadHistory().length + 1));
+        draft = {
+          id: newId(),
+          version: VERSION,
+          nickname: nickname,
+          current: 0,
+          answers: {}
+        };
+        saveDraft();
+        renderQuestion();
+        show("question");
+      });
+
+      function saveDraft() {
+        if (draft) writeJSON(sessionStorage, DRAFT_KEY, draft);
+      }
+
+      // ---------- 이어하기 ----------
+      function refreshResumeButton() {
+        const saved = loadDraft();
+        document.getElementById("resume-btn").hidden = !saved;
+      }
+
+      document.getElementById("resume-btn").addEventListener("click", () => {
+        const saved = loadDraft();
+        if (!saved) return;
+        draft = saved;
+        renderQuestion();
+        show("question");
+      });
+
+      // ---------- 질문 화면 ----------
+      function renderQuestion() {
+        if (!draft) return;
+        const index = Math.min(Math.max(draft.current, 0), QUESTIONS.length - 1);
+        const q = QUESTIONS[index];
+
+        document.getElementById("progress").textContent = (index + 1) + " / " + QUESTIONS.length;
+        document.getElementById("question-nick").textContent = draft.nickname;
+        document.getElementById("bar-fill").style.width = ((index + 1) / QUESTIONS.length * 100) + "%";
+        document.getElementById("question-title").textContent = q.title;
+
+        const choicesEl = document.getElementById("choices");
+        choicesEl.innerHTML = "";
+        q.choices.forEach((choice, choiceIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "choice";
+          button.innerHTML = '<span class="tag">' + (choiceIndex === 0 ? "A" : "B") + "</span><br>" + escapeText(choice);
+          button.addEventListener("click", () => choose(choiceIndex));
+          choicesEl.appendChild(button);
+        });
+      }
+
+      function choose(choiceIndex) {
+        if (!draft) return;
+        const q = QUESTIONS[draft.current];
+        draft.answers[q.id] = choiceIndex;
+
+        if (draft.current < QUESTIONS.length - 1) {
+          draft.current += 1;
+          saveDraft();
+          renderQuestion();
+        } else {
+          finish();
+        }
+      }
+
+      // ---------- 결과 ----------
+      function scoreOf(answers) {
+        return QUESTIONS.reduce((sum, q) => sum + (answers[q.id] || 0), 0);
+      }
+
+      function typeOf(score) {
+        const half = QUESTIONS.length / 2;
+        if (score < half) return "recharge";
+        if (score > half) return "explore";
+        return "balanced";
+      }
+
+      function finish() {
+        if (!draft) return;
+        const history = loadHistory();
+
+        // 같은 참여가 중복 저장되지 않도록
+        if (!history.some((record) => record.id === draft.id)) {
+          const score = scoreOf(draft.answers);
+          const record = {
+            id: draft.id,
+            version: VERSION,
+            nickname: draft.nickname,
+            answers: draft.answers,
+            result: typeOf(score),
+            time: new Date().toISOString()
+          };
+          history.unshift(record);
+          // 최근 20개만 유지
+          writeJSON(localStorage, HISTORY_KEY, history.slice(0, 20));
+        }
+
+        lastResultId = draft.id;
+        // 완료 후 임시 답변은 지운다
+        removeKey(sessionStorage, DRAFT_KEY);
+        draft = null;
+        document.getElementById("nickname").value = "";
+
+        renderResult(lastResultId);
+        show("result");
+      }
+
+      function renderResult(id) {
+        const history = loadHistory();
+        const record = history.find((r) => r.id === id) || null;
+        if (!record) {
+          show("start");
+          return;
+        }
+        const result = RESULTS[record.result] || RESULTS.balanced;
+        const score = scoreOf(record.answers);
+
+        document.getElementById("result-emoji").textContent = result.emoji;
+        document.getElementById("result-name").textContent = record.nickname + "님은 " + result.name;
+        document.getElementById("result-score").textContent = "탐험 점수 " + score + " / " + QUESTIONS.length;
+        document.getElementById("result-desc").textContent = result.desc;
+        document.getElementById("result-tip").innerHTML = "<strong>추천 공강 활동</strong><br>" + escapeText(result.tip);
+      }
+
+      // ---------- 친구 비교 ----------
+      document.getElementById("compare-btn").addEventListener("click", () => {
+        const history = loadHistory();
+        const current = history.find((r) => r.id === lastResultId);
+        const other = history.find((r) => r.id !== lastResultId);
+        if (!current || !other) {
+          showNotice("비교할 다른 기록이 아직 없습니다. 친구가 먼저 한 번 해 보면 비교할 수 있어요.");
+          show("data");
+          return;
+        }
+
+        const matches = [];
+        const differs = [];
+        QUESTIONS.forEach((q) => {
+          if (current.answers[q.id] === other.answers[q.id]) {
+            matches.push(q);
+          } else {
+            differs.push(q);
+          }
+        });
+
+        document.getElementById("compare-summary").textContent =
+          current.nickname + "님과 " + other.nickname + "님은 " +
+          QUESTIONS.length + "문항 중 " + matches.length + "문항에서 같은 선택을 했어요.";
+
+        const list = document.getElementById("compare-list");
+        list.innerHTML = "";
+        differs.forEach((q) => {
+          const li = document.createElement("li");
+          li.className = "match-item match-diff";
+          li.textContent = "다른 선택: " + q.title;
+          list.appendChild(li);
+        });
+        matches.forEach((q) => {
+          const li = document.createElement("li");
+          li.className = "match-item match-same";
+          li.textContent = "같은 선택: " + q.title;
+          list.appendChild(li);
+        });
+
+        show("compare");
+      });
+
+      // ---------- 다음 친구 도전 ----------
+      function nextPlayer() {
+        removeKey(sessionStorage, DRAFT_KEY);
+        draft = null;
+        lastResultId = null;
+        showNotice("");
+        document.getElementById("nickname").value = "";
+        refreshResumeButton();
+        show("start");
+      }
+
+      document.getElementById("again-btn").addEventListener("click", nextPlayer);
+      document.getElementById("again2-btn").addEventListener("click", nextPlayer);
+
+      // ---------- 내 저장 데이터 ----------
+      function renderData() {
+        const draftValue = readJSON(sessionStorage, DRAFT_KEY);
+        document.getElementById("data-draft").textContent =
+          draftValue ? JSON.stringify(draftValue, null, 2) : "없음";
+
+        const history = loadHistory();
+        const list = document.getElementById("history-list");
+        list.innerHTML = "";
+        if (history.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "완료 기록이 없습니다.";
+          list.appendChild(li);
+        }
+        history.forEach((record) => {
+          const li = document.createElement("li");
+          const score = scoreOf(record.answers);
+          const result = RESULTS[record.result] || RESULTS.balanced;
+
+          const info = document.createElement("div");
+          info.className = "record-name";
+          info.textContent = record.nickname + " · " + result.name;
+
+          const meta = document.createElement("div");
+          meta.className = "record-meta";
+          meta.textContent = "점수 " + score + " · " + new Date(record.time).toLocaleString();
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger small";
+          delBtn.textContent = "삭제";
+          delBtn.addEventListener("click", () => deleteRecord(record.id));
+
+          li.appendChild(info);
+          info.appendChild(meta);
+          li.appendChild(delBtn);
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById("back-start-btn").addEventListener("click", () => {
+        refreshResumeButton();
+        show("start");
+      });
+
+      document.getElementById("refresh-data-btn").addEventListener("click", () => {
+        // 버튼을 누른 시점의 저장소를 다시 읽어 화면에 반영
+        renderData();
+        showNotice("저장소를 다시 읽었습니다.");
+      });
+
+      function deleteRecord(id) {
+        let history = loadHistory();
+        history = history.filter((record) => record.id !== id);
+        writeJSON(localStorage, HISTORY_KEY, history);
+        renderData(); // 화면도 함께 갱신
+      }
+
+      function clearAll() {
+        removeKey(sessionStorage, DRAFT_KEY);
+        removeKey(localStorage, HISTORY_KEY);
+        draft = null;
+        lastResultId = null;
+        document.getElementById("nickname").value = "";
+        renderData();
+        showNotice("게임 데이터를 모두 지웠습니다.");
+        refreshResumeButton();
+      }
+
+      document.getElementById("clear-all-btn").addEventListener("click", clearAll);
+
+      // ---------- 내 저장 데이터 보기 ----------
+      // 데이터 보기 진입 버튼을 시작 화면에 추가한다.
+      const dataEntry = document.createElement("button");
+      dataEntry.type = "button";
+      dataEntry.className = "btn-ghost";
+      dataEntry.textContent = "내 저장 데이터 보기";
+      dataEntry.addEventListener("click", () => {
+        renderData();
+        show("data");
+      });
+      document.getElementById("view-start").querySelector(".row").appendChild(dataEntry);
+
+      // ---------- 도구 ----------
+      function escapeText(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      // ---------- 초기화 ----------
+      refreshResumeButton();
+      show("start");
+    </script>
+  </body>
+</html>

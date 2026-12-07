@@ -52,3 +52,33 @@ After the first playable version, I slowed the starting fall speed and made the 
 ### AI assistance
 
 I used an AI assistant (Copilot/TRAE) while building this week. One representative question I asked: *"Read `population.csv` with Papa Parse and draw a line chart of KOR and JPN per year, plus a bar chart of the top ten countries in 2024, behind two tabs."* The assistant drafted the code; I checked the CSV columns by hand, verified a few chart values against the raw numbers in the file, and typed the interpretations myself after comparing the figures.
+
+## 5주차 · 나만의 취향 밸런스 게임
+
+- 게임 주소: https://sunzhuochao11-png.github.io/campus-hotspots/week5/
+- 게임 이름과 소개: **「같이 공강 보내도 괜찮을까?」** — 8가지 이지선다로 알아보는 나의 공강 취향 게임. 답을 마치면 결과 카드가 나오고, 친구와 같은 선택을 몇 개 했는지 비교할 수 있습니다.
+- 게임의 대상과 주제를 선택한 이유: 같은 캠퍼스를 다니는 친구들을 대상으로, 평소 공강 시간을 어떻게 보내는지 이야기를 나누고 싶어서 "공강 취향"을 주제로 정했습니다. 지난주까지 만든 캠퍼스 소개 프로젝트와도 자연스럽게 이어집니다.
+- 기본 예제에 없는 질문 (8개 모두 새로 작성): 공강 두 시간 · 점심 메뉴 · 친구와 보내는 법 · 집중 장소 · 쉬는 날 아침 · 새 장소 발견 · 시험 다음 날 · 공강 마지막 한 시간.
+- 직접 만든 결과 이름·설명과 선택의 연결: 첫 번째 선택(0점)을 "편안" 방향, 두 번째 선택(1점)을 "탐험" 방향으로 맞추고, 결과를 **편안충전형 / 균형형 / 탐험충전형** 세 가지로 만들었습니다.
+- 나만의 표현 한 가지와 구현한 위치: 결과 카드에 결과별 이모지(☕ ⚖️ 🗺️)와 **"추천 공강 활동" 한 줄**을 넣었습니다. `RESULTS` 객체의 `tip` 필드와 `renderResult()`에서 결과 카드에 표시합니다.
+- 결과 분류 규칙과 동점 처리: 합계 점수가 4점 미만이면 편안충전형, 4점 초과면 탐험충전형, 정확히 4점(8문항의 절반)이면 균형형입니다.
+
+### 저장 설계
+
+- sessionStorage에 저장한 값과 이유: `week5.balance.draft` 키에 `{id, version, nickname, current, answers}`를 JSON으로 저장합니다. 작성 중인 답변이므로 새로고침이나 같은 탭의 페이지 이동에도 남아야 하지만, 탭을 닫으면 사라지는 것이 자연스러워 sessionStorage를 썼습니다.
+- localStorage에 저장한 값과 이유: `week5.balance.history` 키에 완료 기록 배열(각 원소는 `{id, version, nickname, answers, result, time}`)을 저장합니다. 다음에 다시 방문했을 때도 지난 기록을 보고 비교해야 하므로 localStorage를 썼습니다. 최근 20개만 유지합니다.
+- 내 데이터 조회·개별 삭제·전체 삭제 동작: "내 저장 데이터 보기"에서 현재 저장된 draft와 완료 기록을 표시합니다. 기록마다 "삭제" 버튼으로 해당 기록만 `filter()`로 제거해 다시 저장하고, "전체 삭제"로 두 키(`week5.balance.*`)를 `removeItem()`으로 지웁니다. 삭제 후에는 화면도 함께 갱신합니다.
+
+### 확인 결과
+
+- 브라우저와 실험 조건: Chrome/Edge (HTTPS 배포 주소에서 확인).
+- 새로고침 / 독립적인 새 탭 / 탭 닫기 비교: 두 문항을 답한 뒤 새로고침하면 sessionStorage의 draft가 남아 "이어하기"로 복원됩니다. 같은 주소를 빈 새 탭에 붙여 넣으면 draft는 비어 있지만 localStorage의 완료 기록은 그대로 보입니다.
+- 중복 저장 / 잘못된 데이터 / 삭제 후 재방문 확인: `finish()`에서 같은 `id`가 이미 기록에 있으면 다시 넣지 않아 중복이 생기지 않습니다. 잘못된 JSON(`{broken`)이나 배열이 아닌 값은 `loadDraft()`/`loadHistory()`가 `null`/`[]`로 돌려주어 기본값으로 계속 진행합니다. 삭제 후 재방문해도 지운 기록은 되살아나지 않습니다.
+- 브라우저 저장값을 신뢰할 수 없는 이유: 저장값은 개발자 도구로 얼마든지 수정할 수 있고, 성적·정답 같은 값에 쓰면 사용자가 조작할 수 있습니다. 그래서 이 게임은 점수·정답 판정이 아니라 친구와의 놀이용으로만 사용합니다.
+- 적용한 방어 방법: 별명을 `innerHTML`이 아니라 `textContent`로 표시해 `<b>` 같은 태그가 그대로 글자로 보이게 했습니다. 답변은 `validAnswers()`로 질문 ID와 선택 값(0/1)만 허용하고, 버전이 다른 기록은 비교에서 제외합니다.
+
+### AI 활용
+
+- 도움받은 작업: 게임의 저장·복원·삭제 구조 설계와 질문/결과 문구 다듬기.
+- 대표 질문 한 개: "8가지 이지선다 취향 게임에서 sessionStorage로 작성 중인 답변을, localStorage로 완료 기록을 저장하고, 이어하기·개별 삭제·전체 삭제가 동작하게 해 줘."
+- 직접 수정·검증한 내용: 주제와 8개 질문·결과 유형·추천 문구를 직접 정했고, `validAnswers()` 검증 로직과 `filter()` 기반 개별 삭제를 직접 확인했습니다. 브라우저 개발자 도구에서 새로고침·새 탭·삭제 후 재방문을 각각 실험해 동작을 검증했습니다.
