@@ -104,7 +104,31 @@ I used an AI assistant (Copilot/TRAE) while building this week. One representati
 
 - 오류 확인: 파일 없음·지원하지 않는 처리·짝수 커널 모두 400을 반환했습니다.
 
-**Render 배포(수동 단계):** Render Dashboard에서 GitHub 저장소를 연결하고, Root Directory `week6`, Build Command `pip install -r requirements.txt`, Start Command `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120`, Environment Variable `PYTHON_VERSION=3.12.12`, Health Check Path `/health`로 Web Service를 만듭니다. (Render 계정 로그인이 필요해 이 단계는 직접 진행해야 합니다.)
+**Render 배포 단계별 안내 (클릭 순서):**
+
+준비: `week6/app.py`, `requirements.txt`, `templates/`, `static/`이 GitHub 저장소에 올라가 있는지 확인합니다(`git push` 완료 상태).
+
+1. **로그인** — `https://render.com` 접속 → 우측 상단 **Sign in** → **GitHub** 계정으로 로그인(또는 GitHub로 회원가입).
+2. **새 서비스** — 로그인 후 Dashboard에서 상단 **New +** → **Web Service** 선택.
+3. **GitHub 연결** — 처음이라면 "Connect account"로 GitHub 권한을 승인합니다. 이미 연결되어 있으면 이 단계는 건너뜁니다.
+4. **저장소 선택** — 목록에서 `sunzhuochao11-png/campus-hotspots`를 찾아 **Connect** 클릭.
+5. **설정 입력** — 아래 값으로 채웁니다:
+   - **Name**: `campus-hotspots-week6` (원하는 이름)
+   - **Region**: Singapore (또는 가까운 지역)
+   - **Branch**: `master`
+   - **Root Directory**: `week6`
+   - **Runtime**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120`
+   - **Instance Type**: `Free`
+   - **Health Check Path**: `/health`
+6. **환경 변수** — **Advanced → Environment Variables → Add Environment Variable**에서 Key `PYTHON_VERSION`, Value `3.12.12` 추가.
+7. **생성** — 화면 맨 아래 **Create Web Service** (또는 **Deploy Web Service**) 클릭.
+8. **로그 확인** — 로그에서 `pip install ...`(패키지 설치)와 `Starting service with 'gunicorn ...'`가 보이는지 확인합니다. 실패하면 마지막 줄이 아니라 **처음 나온 오류**를 찾습니다.
+9. **상태 확인** — 상태가 **Live**가 되면 `https://<이름>.onrender.com/health`에서 `{"status":"ok"}` 확인.
+10. **휴대폰 테스트** — 휴대폰에서 `https://<이름>.onrender.com`을 열고 작은 JPEG/PNG를 업로드해 처리 결과를 확인합니다(로컬 `127.0.0.1`이나 GitHub Pages 주소가 아닌 Render 주소 사용).
+
+참고: Free 웹 서비스는 요청이 없으면 잠들어 첫 접속이 느릴 수 있고, 업로드는 영구 저장하지 않습니다.
 
 ### 실습 2 · 서버 TTS
 
