@@ -152,3 +152,44 @@ I used an AI assistant (Copilot/TRAE) while building this week. One representati
 - 도움받은 작업과 대표 질문: "Flask에서 이미지를 FormData로 받아 OpenCV로 흑백/흐림/윤곽선 처리한 PNG를 돌려주고, Piper로 영어 문장을 WAV로 합성하는 앱을 만들어 줘."
 - 직접 수정한 부분: Piper 1.9의 `SynthesisConfig` API 변경과 Windows 비 ASCII 경로 문제를 직접 확인해 `tts_app.py`를 수정했습니다. 이미지 앱의 제한(5 MiB·800만 픽셀·홀수 커널) 검사와 오류 응답을 직접 작성했습니다.
 - 실행하여 확인한 내용: 로컬에서 `/health`, 이미지 세 처리, TTS 두 문장, 빈 입력·잘못된 옵션 오류까지 모두 실행해 동작을 검증했습니다.
+
+## 7주차 · 로그인하는 한 줄 게시판
+
+이번 주에는 Flask 세션과 SQLite로 **가입·로그인 → 글 작성·삭제 → 신고·관리 화면**까지 이어지는 한 줄 게시판을 만들었습니다. 주제는 지금까지의 캠퍼스 프로젝트와 이어지는 **"캠퍼스 핫스팟 한 줄 추천"** 입니다.
+
+- Render 서비스 URL: https://campus-hotspots-week7-md38.onrender.com
+- 소스 위치: `week7/` 폴더
+
+### 주제와 내가 바꾼 부분
+
+- `app.py`: `BOARD_TITLE`을 "캠퍼스 핫스팟 한 줄 추천", `BOARD_QUESTION`을 "공강 시간에 추천하는 캠퍼스 장소는 어디인가요?"로 변경.
+- `templates/comments.html`: 문구를 캠퍼스 핫스팟 주제에 맞게 바꾸고, 작성 칸에 예시 답변(placeholder)과 빈 목록 초대 문구를 추가.
+- `templates/base.html`: 푸터 문구를 캠퍼스 핫스팟 주제로 변경.
+- `static/style.css`: 파란색 계열을 초록색 캠퍼스 테마로 변경.
+
+### 로컬 실행 명령
+
+```text
+cd week7
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+set "SECRET_KEY=<64자리 무작위 값>"
+.\.venv\Scripts\python -m flask --app app init-db
+.\.venv\Scripts\python -m flask --app app run --debug --port 5000
+```
+
+### 확인 결과
+
+- 두 계정 확인: A가 글을 올리면 B도 같은 글을 보고, B에게는 A의 글 삭제 버튼이 없으며 서버도 B의 삭제 요청을 403으로 거부합니다.
+- 관리 기능: 관리자만 `/admin`에 들어갈 수 있고(일반 계정은 403), 글 검색·신고된 글만 보기·관리자 삭제·계정 차단·연습 데이터 생성/삭제를 확인했습니다.
+- 그 외 검증: 중복 아이디 가입 실패, 잘못된 비밀번호 로그인 실패, 중복 신고 400, 1분에 글 3개 제한, CSRF 값 없는 POST 400을 확인했습니다.
+
+### Render 배포
+
+- Root Directory `week7`, Language `Python 3`, Build `pip install -r requirements.txt`, Start `python -m flask --app app init-db && python -m flask --app app ensure-admin && gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2`, Free 인스턴스.
+- 환경 변수: `SECRET_KEY`, `WEEK7_ADMIN_USERNAME`, `WEEK7_ADMIN_PASSWORD`, `APP_HTTPS=1`, `PYTHON_VERSION=3.12.12`. 관리자 ID·PW와 `SECRET_KEY`는 공개 저장소·README에 넣지 않고 사이버캠퍼스 제출란에만 적습니다.
+
+### AI 활용
+
+- 도움받은 작업과 대표 질문: "Flask 세션과 SQLite로 가입·로그인·글 작성·삭제·신고·관리 화면을 구현하고 Render에 배포해 줘."
+- 직접 수정·검증한 내용: 주제 문구와 초록색 테마, 예시 답변·초대 문구를 직접 정했고, 로컬 테스트 클라이언트로 가입·로그인·글·신고·차단·연습 데이터 생성을 전부 실행해 검증했습니다.
